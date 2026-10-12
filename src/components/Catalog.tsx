@@ -1,10 +1,17 @@
 import { createClient } from "@/lib/supabase/server";
+import {
+  WalkieTalkieIcon,
+  ProjectorIcon,
+  SpeakerIcon,
+  StageLightIcon,
+  MicrophoneIcon,
+  DisplayScreenIcon,
+} from "@/components/Icons";
 
 interface ProductItem {
   id: string;
   featured: boolean;
   badge?: string;
-  icon?: string;
   image_url?: string;
   name: string;
   desc: string;
@@ -19,70 +26,83 @@ const defaultProducts: ProductItem[] = [
     id: "ht",
     featured: true,
     badge: "Paling Diminati",
-    icon: "📻",
     name: "HT / Handy Talky",
     desc: "Motorola, Kenwood, dan Hytera. Komunikasi tim yang clear tanpa gangguan untuk kepanitiaan event.",
     price: "Rp 50.000",
     unit: "/ unit / hari",
-    actionText: "Pesan HT →",
+    actionText: "Pesan HT",
     waText: "Halo, saya mau sewa HT di Nyileh.id",
   },
   {
     id: "proyektor",
     featured: false,
-    icon: "📽️",
     name: "Proyektor Full HD",
     desc: "Proyektor Full HD & 4K untuk presentasi, screening film, dan backdrop event. Termasuk kabel & layar.",
     price: "Rp 150.000",
     unit: "/ unit / hari",
-    actionText: "Pesan Proyektor →",
+    actionText: "Pesan Proyektor",
     waText: "Halo, saya mau sewa proyektor di Nyileh.id",
   },
   {
     id: "sound",
     featured: false,
-    icon: "🔊",
     name: "Sound System",
     desc: "Speaker aktif, subwoofer, mixer, dan microphone. Paket lengkap untuk konser, seminar, dan resepsi.",
     price: "Rp 200.000",
     unit: "/ paket / hari",
-    actionText: "Pesan Sound →",
+    actionText: "Pesan Sound",
     waText: "Halo, saya mau sewa sound system di Nyileh.id",
   },
   {
     id: "lighting",
     featured: false,
-    icon: "💡",
     name: "Lighting / Lampu Panggung",
     desc: "LED par, moving head, spotlight, dan laser untuk mempercantik panggung dan venue eventmu.",
     price: "Rp 100.000",
     unit: "/ unit / hari",
-    actionText: "Pesan Lighting →",
+    actionText: "Pesan Lighting",
     waText: "Halo, saya mau sewa lighting di Nyileh.id",
   },
   {
     id: "mic",
     featured: false,
-    icon: "🎤",
     name: "Microphone Wireless",
     desc: "Mic wireless, clip-on, dan condenser. Untuk MC, narasumber, penyanyi, dan moderator seminar.",
     price: "Rp 75.000",
     unit: "/ unit / hari",
-    actionText: "Pesan Mic →",
+    actionText: "Pesan Mic",
     waText: "Halo, saya mau sewa microphone di Nyileh.id",
   },
   {
     id: "led",
     featured: false,
-    icon: "🖥️",
     name: "Layar & LED Display",
     desc: "Layar proyektor portable, LED screen modular untuk backdrop, dan videotron outdoor indoor.",
     price: "Rp 125.000",
     unit: "/ unit / hari",
-    actionText: "Pesan Layar →",
+    actionText: "Pesan Layar",
     waText: "Halo, saya mau sewa layar & LED display di Nyileh.id",
   },
 ];
+
+function renderProductIcon(id: string) {
+  switch (id) {
+    case "ht":
+      return <WalkieTalkieIcon className="w-7 h-7 text-blue-600" />;
+    case "proyektor":
+      return <ProjectorIcon className="w-7 h-7 text-blue-600" />;
+    case "sound":
+      return <SpeakerIcon className="w-7 h-7 text-blue-600" />;
+    case "lighting":
+      return <StageLightIcon className="w-7 h-7 text-blue-600" />;
+    case "mic":
+      return <MicrophoneIcon className="w-7 h-7 text-blue-600" />;
+    case "led":
+      return <DisplayScreenIcon className="w-7 h-7 text-blue-600" />;
+    default:
+      return <WalkieTalkieIcon className="w-7 h-7 text-blue-600" />;
+  }
+}
 
 export default async function Catalog() {
   let products: ProductItem[] = defaultProducts;
@@ -101,13 +121,12 @@ export default async function Catalog() {
         id: item.id,
         featured: item.featured ?? false,
         badge: item.badge,
-        icon: item.icon || "📦",
         image_url: item.image_url,
         name: item.name,
         desc: item.description || "",
         price: item.price,
         unit: item.unit || "/ unit / hari",
-        actionText: item.action_text || "Pesan Sekarang →",
+        actionText: item.action_text || "Pesan Sekarang",
         waText: item.wa_text || `Halo, saya mau sewa ${item.name} di Nyileh.id`,
       }));
     }
@@ -157,7 +176,9 @@ export default async function Catalog() {
                     />
                   </div>
                 ) : (
-                  <div className="text-4xl mb-4">{p.icon}</div>
+                  <div className="w-14 h-14 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center mb-5 shadow-xs">
+                    {renderProductIcon(p.id)}
+                  </div>
                 )}
                 <h3 className="text-lg font-bold text-[#1a2744] mb-2">{p.name}</h3>
                 <p className="text-sm text-slate-600 leading-relaxed mb-6">{p.desc}</p>
