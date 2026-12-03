@@ -25,11 +25,25 @@ const TOOLS = [
     name: "nyileh_list_articles",
     description: "List all blog articles",
     inputSchema: { type: "object", properties: {} }
+  },
+  {
+    name: "nyileh_create_article",
+    description: "Create a new blog article in Supabase database",
+    inputSchema: {
+      type: "object",
+      properties: {
+        slug: { type: "string", description: "URL friendly slug e.g. tips-sewa-ht" },
+        title: { type: "string", description: "Article title" },
+        excerpt: { type: "string", description: "Short summary" },
+        content: { type: "string", description: "Full markdown content" },
+        category: { type: "string", description: "Category name e.g. Tips & Panduan" }
+      },
+      required: ["slug", "title", "excerpt", "content"]
+    }
   }
 ];
 
 export async function GET(req: NextRequest) {
-  // Discovery / Handshake info for MCP clients
   return NextResponse.json({
     protocolVersion: "2024-11-05",
     serverInfo: { name: "nyileh-admin-mcp", version: "1.0.0" },
@@ -42,7 +56,6 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { id, method, params } = body;
 
-    // 1. Handle MCP Initialize handshake
     if (method === "initialize") {
       return NextResponse.json({
         jsonrpc: "2.0",
@@ -55,7 +68,6 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // 2. Handle list tools request
     if (method === "tools/list") {
       return NextResponse.json({
         jsonrpc: "2.0",
@@ -64,7 +76,6 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // 3. Handle tool call execution
     if (method === "tools/call") {
       const toolName = params?.name;
       const args = params?.arguments || {};
@@ -73,7 +84,8 @@ export async function POST(req: NextRequest) {
       const headers = {
         "apikey": SUPABASE_KEY,
         "Authorization": `Bearer ${SUPABASE_KEY}`,
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        "Prefer": "return=representation"
       };
 
       if (toolName === "nyileh_list_products") {
@@ -90,9 +102,27 @@ export async function POST(req: NextRequest) {
         resultText = res.ok ? `Success update price for ${args.product_id} to ${args.new_price}` : `Failed: ${await res.text()}`;
       }
       else if (toolName === "nyileh_list_articles") {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/articles?select=slug,title,category`, { headers });
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/articles?select=slug,title,category,is_published`, { headers });
         const data = await res.json();
         resultText = JSON.stringify(data, null, 2);
+      }
+      else if (toolName === "nyileh_create_article") {
+        const payload = {
+          slug: args.slug,
+          title: args.title,
+          excerpt: args.excerpt,
+          content: args.content,
+          category: args.category || "Tips & Panduan",
+          read_time: "5 menit baca",
+          featured_image: "https://minio.rasitech.id/nyileh/cover-sewa-ht-jogja.png",
+          is_published: true
+        };
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/articles`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(payload)
+        });
+        resultText = res.ok ? `Successfully created article: ${args.slug}` : `Failed to create article: ${await res.text()}`;
       }
       else {
         resultText = `Unknown tool: ${toolName}`;
